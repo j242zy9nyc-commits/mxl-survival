@@ -52,6 +52,7 @@ export interface Creature {
   wz: number;
   rider: string | null;
   flash: number;
+  atk: number;
 }
 
 export interface NodeEnt {

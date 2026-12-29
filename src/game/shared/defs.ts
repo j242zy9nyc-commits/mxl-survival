@@ -26,7 +26,7 @@ export type ItemId =
   | "campfire"
   | "bed";
 
-export type CreatureKind = "dodo" | "deer" | "raptor" | "trike";
+export type CreatureKind = "dodo" | "deer" | "raptor" | "trike" | "rex" | "bronto" | "ptera";
 export type NodeKind = "tree" | "rock" | "bush";
 export type StructureKind = "foundation" | "wall" | "door" | "campfire" | "bed";
 
@@ -101,13 +101,21 @@ export const CREATURES: Record<
     hide: number;
     ride: boolean;
     tameFood: ItemId;
-    scale: number;
+    radius: number;
+    height: number;
+    rideHeight: number;
+    reach: number;
+    shake: number;
+    fly: boolean;
   }
 > = {
-  dodo: { name: "دودو", hp: 28, torpor: 30, speed: 2.1, damage: 0, aggro: 0, meat: 2, hide: 1, ride: false, tameFood: "berries", scale: 0.7 },
-  deer: { name: "غزال", hp: 40, torpor: 40, speed: 4.4, damage: 0, aggro: 0, meat: 3, hide: 2, ride: false, tameFood: "berries", scale: 1 },
-  raptor: { name: "رابتور", hp: 70, torpor: 80, speed: 5.2, damage: 9, aggro: 16, meat: 4, hide: 3, ride: true, tameFood: "meat", scale: 1.05 },
-  trike: { name: "ترايك", hp: 140, torpor: 120, speed: 3.2, damage: 14, aggro: 8, meat: 6, hide: 5, ride: true, tameFood: "berries", scale: 1.55 },
+  dodo: { name: "دودو", hp: 28, torpor: 30, speed: 2.1, damage: 0, aggro: 0, meat: 2, hide: 1, ride: false, tameFood: "berries", radius: 0.45, height: 0.95, rideHeight: 0, reach: 0.5, shake: 0, fly: false },
+  deer: { name: "غزال", hp: 40, torpor: 40, speed: 4.4, damage: 0, aggro: 0, meat: 3, hide: 2, ride: false, tameFood: "berries", radius: 0.7, height: 1.75, rideHeight: 0, reach: 0.7, shake: 0, fly: false },
+  raptor: { name: "رابتور", hp: 70, torpor: 80, speed: 5.2, damage: 9, aggro: 16, meat: 4, hide: 3, ride: true, tameFood: "meat", radius: 0.95, height: 2.35, rideHeight: 1.7, reach: 1.25, shake: 0.16, fly: false },
+  trike: { name: "ترايك", hp: 160, torpor: 140, speed: 3.2, damage: 16, aggro: 8, meat: 7, hide: 6, ride: true, tameFood: "berries", radius: 2.35, height: 6.4, rideHeight: 3.55, reach: 2.7, shake: 0.62, fly: false },
+  rex: { name: "تي ركس", hp: 280, torpor: 200, speed: 4.5, damage: 30, aggro: 24, meat: 12, hide: 8, ride: false, tameFood: "meat", radius: 2.9, height: 9.2, rideHeight: 0, reach: 3.6, shake: 1, fly: false },
+  bronto: { name: "برونتو", hp: 340, torpor: 220, speed: 2.3, damage: 18, aggro: 6, meat: 14, hide: 9, ride: true, tameFood: "berries", radius: 5.1, height: 17.5, rideHeight: 6.6, reach: 4.8, shake: 1.15, fly: false },
+  ptera: { name: "بتيرانودون", hp: 55, torpor: 55, speed: 6.2, damage: 7, aggro: 12, meat: 3, hide: 2, ride: false, tameFood: "meat", radius: 1.35, height: 2.6, rideHeight: 0, reach: 1.5, shake: 0, fly: true },
 };
 
 export const SKINS = [0xf1c7a4, 0xd7a07a, 0xa86b45, 0x6e432c, 0xf6d7c3];

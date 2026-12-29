@@ -136,6 +136,7 @@ export function createRoom(code: string, solo: boolean): RoomState {
       wz: c.z,
       rider: null,
       flash: 0,
+      atk: 0,
     };
   });
   const nodes: NodeEnt[] = gen.nodes.map((n) => ({ ...n, maxHp: n.hp }));
@@ -256,7 +257,7 @@ function nearestCreature(state: RoomState, p: Player, range: number, pred?: (c: 
   for (const c of state.creatures) {
     if (c.hp <= 0 && c.mode !== "down") continue;
     if (pred && !pred(c)) continue;
-    const d = dist(p.x, p.z, c.x, c.z);
+    const d = dist(p.x, p.z, c.x, c.z) - (CREATURES[c.kind]?.radius ?? 0.6);
     if (d < bestD) {
       bestD = d;
       best = c;
@@ -342,7 +343,7 @@ function doInteract(state: RoomState, p: Player) {
     return;
   }
 
-  const down = nearestCreature(state, p, 3.2, (c) => c.mode === "down");
+  const down = nearestCreature(state, p, 3.6, (c) => c.mode === "down");
   if (down) {
     const def = CREATURES[down.kind];
     if (!takeItem(p, def.tameFood, 1)) {
@@ -364,7 +365,7 @@ function doInteract(state: RoomState, p: Player) {
     return;
   }
 
-  const tame = nearestCreature(state, p, 3.4, (c) => c.mode === "tame" && CREATURES[c.kind].ride && !c.rider);
+  const tame = nearestCreature(state, p, 4.2, (c) => c.mode === "tame" && CREATURES[c.kind].ride && !c.rider);
   if (tame) {
     p.riding = tame.id;
     tame.rider = p.id;
@@ -514,14 +515,15 @@ function tickPlayer(state: RoomState, p: Player, dt: number) {
     if (!mount || mount.mode !== "tame") {
       p.riding = null;
     } else {
-      const next = moveBody(state, mount.x, mount.z, dx, dz, 1.1);
+      const mountDef = CREATURES[mount.kind];
+      const next = moveBody(state, mount.x, mount.z, dx, dz, mountDef.radius);
       mount.x = next.x;
       mount.z = next.z;
       mount.y = heightAt(mount.x, mount.z, state.seed);
       if (moving) mount.yaw = Math.atan2(dx, dz);
       p.x = mount.x;
       p.z = mount.z;
-      p.y = mount.y + 1.35;
+      p.y = mount.y + mountDef.rideHeight;
     }
   } else {
     const next = moveBody(state, p.x, p.z, dx, dz, 0.38);
@@ -574,7 +576,9 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
   const def = CREATURES[c.kind];
   c.cd = Math.max(0, c.cd - dt);
   c.flash = Math.max(0, c.flash - dt);
-  c.y = heightAt(c.x, c.z, state.seed);
+  c.atk = Math.max(0, c.atk - dt);
+  const ground = heightAt(c.x, c.z, state.seed);
+  c.y = def.fly && c.mode !== "down" ? ground + 7.2 + Math.sin(state.time * 1.3 + c.homeX) * 0.55 : ground;
   if (c.rider) return;
 
   if (c.mode === "down") {
@@ -595,17 +599,18 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
       (o) => o.id !== c.id && o.mode === "wild" && CREATURES[o.kind].damage > 0 && dist(c.x, c.z, o.x, o.z) < 12,
     );
     const threat = state.creatures.find(
-      (o) => o.mode === "wild" && o.kind === "raptor" && owner && dist(owner.x, owner.z, o.x, o.z) < 10,
+      (o) => o.mode === "wild" && (o.kind === "raptor" || o.kind === "rex") && owner && dist(owner.x, owner.z, o.x, o.z) < 12,
     );
     const foe = threat ?? prey;
     if (foe) {
       tx = foe.x;
       tz = foe.z;
       speed = def.speed * 1.05;
-      if (dist(c.x, c.z, foe.x, foe.z) < 2.2 && c.cd <= 0) {
+      if (dist(c.x, c.z, foe.x, foe.z) < 2.2 + def.radius && c.cd <= 0) {
         foe.hp -= Math.max(6, def.damage);
         foe.flash = 0.2;
         c.cd = 0.8;
+        c.atk = 0.45;
         if (foe.hp <= 0) {
           foe.hp = CREATURES[foe.kind].hp;
           foe.x = foe.homeX;
@@ -621,7 +626,7 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
     }
     const ang = Math.atan2(tx - c.x, tz - c.z);
     c.yaw = ang;
-    const next = moveBody(state, c.x, c.z, Math.sin(ang) * speed * dt, Math.cos(ang) * speed * dt, 0.6);
+    const next = moveBody(state, c.x, c.z, Math.sin(ang) * speed * dt, Math.cos(ang) * speed * dt, def.radius);
     c.x = next.x;
     c.z = next.z;
     return;
@@ -646,7 +651,7 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
     if (hunter && c.kind === "deer") {
       const ang = Math.atan2(c.x - hunter.x, c.z - hunter.z);
       c.yaw = ang;
-      const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * dt, Math.cos(ang) * def.speed * dt, 0.5);
+      const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * dt, Math.cos(ang) * def.speed * dt, def.radius);
       c.x = next.x;
       c.z = next.z;
       return;
@@ -657,13 +662,14 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
     const ang = Math.atan2(target.x - c.x, target.z - c.z);
     c.yaw = ang;
     const d = dist(c.x, c.z, target.x, target.z);
-    if (d > 1.8) {
-      const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * dt, Math.cos(ang) * def.speed * dt, 0.6);
+    if (d > 1.7 + def.radius) {
+      const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * dt, Math.cos(ang) * def.speed * dt, def.radius);
       c.x = next.x;
       c.z = next.z;
     } else if (c.cd <= 0) {
       hurtPlayer(target, def.damage * (night ? 1.15 : 1));
       c.cd = 1.05;
+      c.atk = 0.5;
     }
     return;
   }
@@ -678,7 +684,7 @@ function tickCreature(state: RoomState, c: Creature, dt: number) {
   const ang = Math.atan2(c.wx - c.x, c.wz - c.z);
   if (dist(c.x, c.z, c.wx, c.wz) > 0.6) {
     c.yaw = ang;
-    const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * 0.35 * dt, Math.cos(ang) * def.speed * 0.35 * dt, 0.5);
+    const next = moveBody(state, c.x, c.z, Math.sin(ang) * def.speed * 0.35 * dt, Math.cos(ang) * def.speed * 0.35 * dt, def.radius);
     c.x = next.x;
     c.z = next.z;
   }
@@ -688,7 +694,7 @@ function tickStructures(state: RoomState, dt: number) {
   const night = state.time % CYCLE > 180;
   if (!night) return;
   for (const c of state.creatures) {
-    if (c.kind !== "raptor" || c.mode !== "wild") continue;
+    if ((c.kind !== "raptor" && c.kind !== "rex") || c.mode !== "wild") continue;
     for (const s of state.structures) {
       if (dist(c.x, c.z, s.x, s.z) < 1.8 && c.cd <= 0) {
         s.hp -= 6;
@@ -780,6 +786,7 @@ export function snapshot(state: RoomState, playerId: string) {
       owner: c.owner,
       rider: c.rider,
       flash: c.flash,
+      atk: c.atk,
     })),
     nodes: state.nodes.map((n) => ({ id: n.id, kind: n.kind, x: n.x, z: n.z, hp: n.hp })),
     structures: state.structures,

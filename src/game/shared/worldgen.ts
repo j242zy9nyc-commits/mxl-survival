@@ -49,9 +49,9 @@ function place(
 
 export function generateWorld(seed: number): { nodes: SpawnNode[]; creatures: SpawnCreature[]; spawn: { x: number; z: number } } {
   const rand = rng(seed ^ 0x9e3779b9);
-  const trees = place(rand, seed, 78, 4.2, []);
-  const rocks = place(rand, seed, 42, 3.6, trees);
-  const bushes = place(rand, seed, 40, 3.2, [...trees, ...rocks]);
+  const trees = place(rand, seed, 72, 6.4, []);
+  const rocks = place(rand, seed, 42, 4.2, trees);
+  const bushes = place(rand, seed, 46, 3.4, [...trees, ...rocks]);
   const nodes: SpawnNode[] = [];
   trees.forEach((p, i) => nodes.push({ id: `t${i}`, kind: "tree", x: p.x, z: p.z, hp: 4 }));
   rocks.forEach((p, i) => nodes.push({ id: `r${i}`, kind: "rock", x: p.x, z: p.z, hp: 5 }));
@@ -59,17 +59,25 @@ export function generateWorld(seed: number): { nodes: SpawnNode[]; creatures: Sp
 
   const creatures: SpawnCreature[] = [];
   const kinds: CreatureKind[] = [
-    ...Array(8).fill("dodo"),
-    ...Array(6).fill("deer"),
+    ...Array(7).fill("dodo"),
+    ...Array(5).fill("deer"),
     ...Array(4).fill("raptor"),
     ...Array(3).fill("trike"),
+    ...Array(2).fill("rex"),
+    ...Array(2).fill("bronto"),
+    ...Array(3).fill("ptera"),
   ] as CreatureKind[];
-  const spots = place(rand, seed, kinds.length, 8, nodes);
+  const spots = place(rand, seed, kinds.length, 10, nodes);
   kinds.forEach((kind, i) => {
     let spot = spots[i] ?? findLand(seed, (rand() - 0.5) * 40, (rand() - 0.5) * 40);
     if (kind === "dodo" && i === 0) spot = findLand(seed, 12, 8);
-    if ((kind === "raptor" || kind === "trike") && Math.hypot(spot.x, spot.z) < 32) {
-      spot = findLand(seed, spot.x + 36, spot.z + 28);
+    const showcase = kind === "trike" && i === kinds.indexOf("trike");
+    if (showcase) spot = findLand(seed, 18, 12);
+    if (kind === "rex") spot = findLand(seed, i % 2 === 0 ? 46 : -44, i % 2 === 0 ? -34 : 40);
+    if (kind === "bronto") spot = findLand(seed, i % 2 === 0 ? -50 : 48, i % 2 === 0 ? 34 : -42);
+    const far = kind === "raptor" || kind === "ptera" || kind === "trike" ? 28 : 0;
+    if (!showcase && far && Math.hypot(spot.x, spot.z) < far) {
+      spot = findLand(seed, spot.x + 30, spot.z + 26);
     }
     creatures.push({ id: `c${i}`, kind, x: spot.x, z: spot.z });
   });

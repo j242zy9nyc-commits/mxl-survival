@@ -211,7 +211,8 @@ button.ghost { background: transparent; }
   .actions { bottom: 168px; max-width: 62vw; }
   .hotbar { bottom: 18px; left: 50%; }
   .slot { width: 52px; }
-  .bars { width: min(230px, 58vw); right: 8px; }
+  .bars { top: 112px; width: min(230px, 58vw); right: 8px; }
+  .bag { top: 214px; }
   .bar { grid-template-columns: 58px 1fr; }
   .topbar { left: 8px; right: 8px; }
 }

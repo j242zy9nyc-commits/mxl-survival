@@ -41,6 +41,7 @@ export function GameApp() {
   const [buildOpen, setBuildOpen] = useState(false);
   const [quality, setQuality] = useState<Quality>("medium");
   const [roomCode, setRoomCode] = useState("");
+  const [loading, setLoading] = useState(false);
   const touch = useRef(false);
 
   useEffect(() => {
@@ -57,15 +58,24 @@ export function GameApp() {
   useEffect(() => {
     if (screen !== "play" || !canvasRef.current || !tagsRef.current || !snapRef.current) return;
     const engine = new GameEngine(canvasRef.current, tagsRef.current, quality);
-    engine.startWorld(snapRef.current.seed);
-    engine.applySnapshot(snapRef.current);
     engineRef.current = engine;
     let alive = true;
+    let worldReady = false;
+    setLoading(true);
+    void engine.prepare().then(() => {
+      if (!alive || !snapRef.current) return;
+      engine.startWorld(snapRef.current.seed);
+      engine.applySnapshot(snapRef.current);
+      worldReady = true;
+      setLoading(false);
+    }).catch(() => {
+      if (alive) setError("تعذر تحميل المجسمات");
+    });
     let busy = false;
     const timer = window.setInterval(async () => {
       const current = session.current;
       const eng = engineRef.current;
-      if (!alive || !current || !eng || busy) return;
+      if (!alive || !current || !eng || busy || !worldReady) return;
       busy = true;
       try {
         const res = await fetch("/api/rooms/sync", {
@@ -96,6 +106,7 @@ export function GameApp() {
       window.clearInterval(timer);
       engine.dispose();
       engineRef.current = null;
+      setLoading(false);
     };
   }, [screen, quality]);
 
@@ -284,6 +295,7 @@ export function GameApp() {
               ))}
             </div>
             {toast && <div className="toast">{toast}</div>}
+            {loading && <div className="dead">جاري تحميل الجزيرة...</div>}
             {you?.dead && <div className="dead">طحت... بترجع بعد شوي</div>}
             {error && <div className="toast">{error}</div>}
           </div>
@@ -304,9 +316,9 @@ export function GameApp() {
               <li>اضرب الشجر والصخر والشجيرات عشان تجمع خشب وحجر وليف وتوت.</li>
               <li>افتح اصنع وسو فأس ومعول وهراوة ورمح.</li>
               <li>الهراوة تطوّح المخلوق. إذا طاح، قرّب واستخدم وأطعمه توت أو لحم عشان يتروض.</li>
-              <li>الرابتور والترايك المروّضين تقدر تركبهم بزر استخدم.</li>
+              <li>الرابتور والترايك والبرونتو المروّضين تقدر تركبهم بزر استخدم.</li>
               <li>ابنِ أساس وجدار وباب ونار وسرير. السرير يصير نقطة رجوعك.</li>
-              <li>كل واشرب من الموية. بالليل الرابتور يصير أشرس.</li>
+              <li>كل واشرب من الموية. التي ركس والرابتور خطرين، وبالليل يصيرون أشرس.</li>
             </ol>
             <button className="primary" onClick={() => setHelp(false)}>فهمت</button>
           </div>
