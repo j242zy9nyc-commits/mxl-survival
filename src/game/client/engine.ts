@@ -263,7 +263,7 @@ export class GameEngine {
     setAssets(await loadAssets());
     if (this.quality === "low") return;
     try {
-      const hdr = await new RGBELoader().loadAsync("/__cursor/assets/textures/sky_1k.hdr");
+      const hdr = await new RGBELoader().loadAsync("/textures/sky_1k.hdr");
       hdr.mapping = THREE.EquirectangularReflectionMapping;
       const pmrem = new THREE.PMREMGenerator(this.renderer);
       this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
@@ -311,14 +311,14 @@ export class GameEngine {
     };
     const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0.02 });
     const maps = {
-      grass: load("/__cursor/assets/textures/grass001_diff.jpg", true),
-      grassB: load("/__cursor/assets/textures/grass004_diff.jpg", true),
-      dirt: load("/__cursor/assets/textures/forrest_ground_01_diff.jpg", true),
-      sand: load("/__cursor/assets/textures/coast_sand_01_diff.jpg", true),
-      rock: load("/__cursor/assets/textures/mossy_rock_diff.jpg", true),
-      grassN: load("/__cursor/assets/textures/grass001_nor.jpg", false),
-      rockN: load("/__cursor/assets/textures/mossy_rock_nor_gl.jpg", false),
-      grassR: load("/__cursor/assets/textures/grass001_rough.jpg", false),
+      grass: load("/textures/grass001_diff.jpg", true),
+      grassB: load("/textures/grass004_diff.jpg", true),
+      dirt: load("/textures/forrest_ground_01_diff.jpg", true),
+      sand: load("/textures/coast_sand_01_diff.jpg", true),
+      rock: load("/textures/mossy_rock_diff.jpg", true),
+      grassN: load("/textures/grass001_nor.jpg", false),
+      rockN: load("/textures/mossy_rock_nor_gl.jpg", false),
+      grassR: load("/textures/grass001_rough.jpg", false),
     };
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uGrass = { value: maps.grass };
@@ -396,7 +396,7 @@ export class GameEngine {
 
   private makeWater(): THREE.Mesh {
     if (this.quality === "high") {
-      const normals = new THREE.TextureLoader().load("/__cursor/assets/textures/waternormals.jpg", (tex) => {
+      const normals = new THREE.TextureLoader().load("/textures/waternormals.jpg", (tex) => {
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       });
       const water = new Water(new THREE.PlaneGeometry(WORLD * 1.5, WORLD * 1.5, 1, 1), {
@@ -416,7 +416,7 @@ export class GameEngine {
     }
     const geo = new THREE.PlaneGeometry(WORLD * 1.5, WORLD * 1.5, this.quality === "low" ? 24 : 48, this.quality === "low" ? 24 : 48);
     geo.rotateX(-Math.PI / 2);
-    const normals = new THREE.TextureLoader().load("/__cursor/assets/textures/waternormals.jpg");
+    const normals = new THREE.TextureLoader().load("/textures/waternormals.jpg");
     normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
     const mat = new THREE.ShaderMaterial({
       transparent: true,
