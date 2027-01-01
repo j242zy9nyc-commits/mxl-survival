@@ -33,17 +33,17 @@ export function getAssets(): WorldAssets {
 export function loadAssets(): Promise<WorldAssets> {
   if (!pending) {
     const loader = new GLTFLoader();
-    const kit = (name: string) => load(loader, `/models/kit/${name}.gltf`);
+    const kit = (name: string) => load(loader, `/__cursor/assets/models/kit/${name}.gltf`);
     pending = Promise.all([
-      load(loader, "/models/Casual2_Male.glb"),
-      load(loader, "/models/Casual_Woman.glb"),
-      load(loader, "/models/dodo.glb"),
-      load(loader, "/models/animals_pack_Deer.glb"),
-      load(loader, "/models/dinosaurs_pack_Velociraptor.glb"),
-      load(loader, "/models/dinosaurs_pack_Triceratops.glb"),
-      load(loader, "/models/dinosaurs_pack_Trex.glb"),
-      load(loader, "/models/dinosaurs_pack_Apatosaurus.glb"),
-      load(loader, "/models/pteranodon.glb"),
+      load(loader, "/__cursor/assets/models/Casual2_Male.glb"),
+      load(loader, "/__cursor/assets/models/Casual_Woman.glb"),
+      load(loader, "/__cursor/assets/models/dodo.glb"),
+      load(loader, "/__cursor/assets/models/animals_pack_Deer.glb"),
+      load(loader, "/__cursor/assets/models/dinosaurs_pack_Velociraptor.glb"),
+      load(loader, "/__cursor/assets/models/dinosaurs_pack_Triceratops.glb"),
+      load(loader, "/__cursor/assets/models/dinosaurs_pack_Trex.glb"),
+      load(loader, "/__cursor/assets/models/dinosaurs_pack_Apatosaurus.glb"),
+      load(loader, "/__cursor/assets/models/pteranodon.glb"),
       kit("CommonTree_1"),
       kit("CommonTree_2"),
       kit("CommonTree_3"),
@@ -51,16 +51,16 @@ export function loadAssets(): Promise<WorldAssets> {
       kit("Pine_1"),
       kit("Pine_3"),
       kit("Pine_5"),
-      load(loader, "/models/nature_PalmTree_1.glb"),
-      load(loader, "/models/nature_PalmTree_2.glb"),
+      load(loader, "/__cursor/assets/models/nature_PalmTree_1.glb"),
+      load(loader, "/__cursor/assets/models/nature_PalmTree_2.glb"),
       kit("Rock_Medium_1"),
       kit("Rock_Medium_2"),
       kit("Rock_Medium_3"),
-      load(loader, "/models/ph/rock_07/rock_07_1k.gltf"),
-      load(loader, "/models/ph/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf"),
+      load(loader, "/__cursor/assets/models/ph/rock_07/rock_07_1k.gltf"),
+      load(loader, "/__cursor/assets/models/ph/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf"),
       kit("Bush_Common"),
       kit("Bush_Common_Flowers"),
-      load(loader, "/models/nature_BushBerries_1.glb"),
+      load(loader, "/__cursor/assets/models/nature_BushBerries_1.glb"),
       kit("Grass_Common_Short"),
       kit("Grass_Common_Tall"),
       kit("Grass_Wispy_Short"),
@@ -68,7 +68,7 @@ export function loadAssets(): Promise<WorldAssets> {
       kit("Plant_1"),
       kit("Plant_7"),
       kit("Clover_1"),
-      load(loader, "/models/ph/grass_medium_01/grass_medium_01_1k.gltf"),
+      load(loader, "/__cursor/assets/models/ph/grass_medium_01/grass_medium_01_1k.gltf"),
     ]).then(([male, female, dodo, deer, raptor, trike, rex, bronto, ptera, ...rest]) => {
       loaded = {
         male,
